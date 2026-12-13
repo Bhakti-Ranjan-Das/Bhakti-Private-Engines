@@ -92,6 +92,38 @@ def normalize(items, engine):
     return output
 
 
+def normalize_videos(items, engine):
+    """Normalize DDGS video records (their canonical URL is in 'content')."""
+    output, seen = [], set()
+    for item in items or []:
+        url = (item.get("content") or item.get("url") or item.get("href") or
+               item.get("content_url") or "").strip()
+        if not url.startswith(("https://", "http://")) or url in seen:
+            continue
+        seen.add(url)
+        images = item.get("images") or {}
+        thumbnail = (item.get("thumbnail") or item.get("image") or
+                     (images.get("large") if isinstance(images, dict) else None) or
+                     (images.get("medium") if isinstance(images, dict) else None))
+        output.append({
+            "title": item.get("title") or "Video result",
+            "url": url,
+            "content": item.get("description") or item.get("body") or "",
+            "engine": item.get("provider") or item.get("publisher") or engine,
+            "domain": urlparse(url).netloc.lower(),
+            "thumbnail": thumbnail,
+            "publishedDate": item.get("published") or item.get("date"),
+            "score": None,
+            "duration": item.get("duration"),
+            "embedUrl": item.get("embed_url"),
+            "publisher": item.get("publisher") or item.get("provider"),
+            "uploader": item.get("uploader"),
+            "views": (item.get("statistics") or {}).get("viewCount")
+                     if isinstance(item.get("statistics"), dict) else None,
+        })
+    return output
+
+
 def ddgs_search(q, category, time_range):
     # DDGS is a metasearch library; auto selects among available engines.
     with DDGS(timeout=20) as client:
@@ -100,19 +132,26 @@ def ddgs_search(q, category, time_range):
         elif category == "images":
             items = client.images(q, max_results=20)
         elif category == "videos":
+            # DDGS video records store the playable page URL in 'content',
+            # not href/url. Use the dedicated video normalizer first.
             try:
-                items = client.videos(q, max_results=20)
+                items = client.videos(q, max_results=20, timelimit=time_range or None)
+                video_results = normalize_videos(items, "DDGS videos")
+                if video_results:
+                    return video_results
             except Exception:
-                items = []
-            video_results = normalize(items, "DDGS videos")
-            if video_results:
-                return video_results
-            # Some metasearch backends do not expose a video endpoint.
-            # Search public video pages as a compatibility fallback.
-            items = client.text(f"site:youtube.com/watch OR site:vimeo.com {q}", max_results=20)
-            video_results = normalize(items, "DDGS video-page fallback")
-            return [item for item in video_results
-                    if any(host in item["domain"] for host in ("youtube.com", "youtu.be", "vimeo.com"))]
+                pass
+
+            # Fallback: query video hosts separately; the old combined OR
+            # expression was not reliably interpreted by metasearch engines.
+            fallback = []
+            for host_query in (f"site:youtube.com/watch {q}",
+                               f"site:youtu.be {q}", f"site:vimeo.com {q}"):
+                try:
+                    fallback.extend(client.text(host_query, max_results=10))
+                except Exception:
+                    continue
+            return normalize(fallback, "DDGS video-page fallback")
         else:
             items = client.text(q, max_results=20, timelimit=time_range or None)
     return normalize(items, "DDGS")
