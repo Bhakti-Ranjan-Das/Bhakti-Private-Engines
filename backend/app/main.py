@@ -15,14 +15,19 @@ except Exception:
 
 SEARXNG_URL = os.getenv("SEARXNG_URL", "http://localhost:8080").rstrip("/")
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        "ALLOWED_ORIGINS",
-        "http://localhost:5173,http://localhost:3000,https://bhaktiprivatesearchengine.netlify.app",
-    ).split(",")
-    if origin.strip()
-]
+ORIGINS = list(
+    dict.fromkeys(
+        [
+            origin.strip()
+            for origin in os.getenv(
+                "ALLOWED_ORIGINS",
+                "http://localhost:5173,http://localhost:3000",
+            ).split(",")
+            if origin.strip()
+        ]
+        + ["https://bhaktiprivatesearchengine.netlify.app"]
+    )
+)
 
 app = FastAPI(title="Privasearch AI Gateway", version="2.1.0")
 app.add_middleware(
