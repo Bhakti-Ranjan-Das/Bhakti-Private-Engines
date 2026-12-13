@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {Search, ShieldCheck, Settings2, Sparkles, ExternalLink, Clock3, Globe2} from 'lucide-react';
 import './style.css';
 
-const API = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\\/+$/, '');
+const API = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const tabs = [['general','Web'],['news','News'],['images','Images'],['videos','Videos'],['files','Files']];
 
 function App(){
