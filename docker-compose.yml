@@ -5,7 +5,8 @@ services:
     volumes:
       - ./searxng:/etc/searxng:rw
     environment:
-      - SEARXNG_BASE_URL=http://localhost:8080/
+      SEARXNG_BASE_URL: http://localhost:8080/
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-local-development-change-this-secret}
     expose:
       - "8080"
     networks: [private]
@@ -21,7 +22,7 @@ services:
     environment:
       SEARXNG_URL: http://searxng:8080
       REDIS_URL: redis://redis:6379/0
-      ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000
+      ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000,https://bhaktiprivatesearchengine.netlify.app
     ports:
       - "8000:8000"
     depends_on: [searxng, redis]
