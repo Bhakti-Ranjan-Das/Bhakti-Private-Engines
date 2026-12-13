@@ -7,8 +7,8 @@ services:
     environment:
       SEARXNG_BASE_URL: http://localhost:8080/
       SEARXNG_SECRET: ${SEARXNG_SECRET:-local-development-change-this-secret}
-    expose:
-      - "8080"
+    ports:
+      - "8080:8080"
     networks: [private]
 
   redis:
