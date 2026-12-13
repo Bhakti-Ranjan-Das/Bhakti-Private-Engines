@@ -3,14 +3,14 @@ import {createRoot} from 'react-dom/client';
 import {Search, ShieldCheck, Settings2, Sparkles, ExternalLink, Clock3, Globe2} from 'lucide-react';
 import './style.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\\/+$/, '');
 const tabs = [['general','Web'],['news','News'],['images','Images'],['videos','Videos'],['files','Files']];
 
 function App(){
   const [q,setQ]=useState(''); const [active,setActive]=useState('general'); const [results,setResults]=useState([]);
   const [meta,setMeta]=useState(null); const [loading,setLoading]=useState(false); const [dark,setDark]=useState(true); const [error,setError]=useState('');
   const search=async (e)=>{e?.preventDefault(); if(!q.trim()) return; setLoading(true);setError('');
-    try{const r=await fetch(`${API}/api/search?q=${encodeURIComponent(q)}&category=${active}`);const j=await r.json();if(!r.ok)throw new Error(j.detail||'Search failed');setResults(j.data.results||[]);setMeta(j);}catch(err){setError(err.message)}finally{setLoading(false)}
+    try{const r=await fetch(`${API}/api/search?q=${encodeURIComponent(q)}&category=${active}`);const raw=await r.text();let j;try{j=JSON.parse(raw)}catch{throw new Error(`The search server returned an unreadable response (HTTP ${r.status}). Check the backend deployment.`)}if(!r.ok)throw new Error(j.detail||`Search failed (HTTP ${r.status})`);setResults(j.data?.results||[]);setMeta(j);}catch(err){setError(err.message||'Could not connect to the search server. Check the backend URL and deployment.')}finally{setLoading(false)}
   };
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark]);
   return <div className="app">
