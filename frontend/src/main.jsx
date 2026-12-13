@@ -11,11 +11,11 @@ function getVideoEmbed(url){
     const u = new URL(url);
     if (u.hostname === 'youtu.be') return `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1).split('/')[0]}`;
     if (u.hostname.endsWith('youtube.com')) {
-      const id = u.searchParams.get('v') || u.pathname.match(/\\/(?:shorts|embed|live)\\/([^/?]+)/)?.[1];
+      const id = u.searchParams.get('v') || u.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/)?.[1];
       if (id) return `https://www.youtube-nocookie.com/embed/${id}`;
     }
     if (u.hostname.endsWith('vimeo.com')) {
-      const id = u.pathname.match(/\\/(?:video\\/)?(\\d+)/)?.[1];
+      const id = u.pathname.match(/\/(?:video\/)?(\d+)/)?.[1];
       if (id) return `https://player.vimeo.com/video/${id}`;
     }
   } catch {}
