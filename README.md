@@ -35,6 +35,10 @@ Open:
 - Health: http://localhost:8000/health
 - SearXNG admin/search UI: http://localhost:8080
 
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the three-service cloud setup (Netlify frontend, FastAPI API, and SearXNG container), required environment variables, and end-to-end health checks.
+
 ## Important
 This project is a private **metasearch** engine, like the architecture in the reference video. It does not claim to reproduce Google's independent web index. SearXNG queries the engines configured in its settings.
 
