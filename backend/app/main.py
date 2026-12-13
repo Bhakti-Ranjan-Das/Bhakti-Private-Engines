@@ -100,7 +100,19 @@ def ddgs_search(q, category, time_range):
         elif category == "images":
             items = client.images(q, max_results=20)
         elif category == "videos":
-            items = client.videos(q, max_results=20)
+            try:
+                items = client.videos(q, max_results=20)
+            except Exception:
+                items = []
+            video_results = normalize(items, "DDGS videos")
+            if video_results:
+                return video_results
+            # Some metasearch backends do not expose a video endpoint.
+            # Search public video pages as a compatibility fallback.
+            items = client.text(f"site:youtube.com/watch OR site:vimeo.com {q}", max_results=20)
+            video_results = normalize(items, "DDGS video-page fallback")
+            return [item for item in video_results
+                    if any(host in item["domain"] for host in ("youtube.com", "youtu.be", "vimeo.com"))]
         else:
             items = client.text(q, max_results=20, timelimit=time_range or None)
     return normalize(items, "DDGS")
