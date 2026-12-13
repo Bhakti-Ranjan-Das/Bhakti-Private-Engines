@@ -19,7 +19,7 @@ ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "ALLOWED_ORIGINS",
-        "http://localhost:5173,http://localhost:3000",
+        "http://localhost:5173,http://localhost:3000,https://bhaktiprivatesearchengine.netlify.app",
     ).split(",")
     if origin.strip()
 ]
