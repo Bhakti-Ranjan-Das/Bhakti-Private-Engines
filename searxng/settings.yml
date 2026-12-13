@@ -1,6 +1,8 @@
 use_default_settings: true
 
 server:
+  # The SEARXNG_SECRET environment variable overrides this placeholder.
+  secret_key: "change-this-through-SEARXNG_SECRET"
   bind_address: "0.0.0.0"
   port: 8080
   limiter: false
