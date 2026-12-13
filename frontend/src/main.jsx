@@ -30,7 +30,7 @@ function App(){
   };
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark]);
   return <div className="app">
-    <header><div className="brand"><div className="logo">P</div><div><b>PRIVASEARCH</b><span>PRIVATE SEARCH ENGINE</span></div></div><div className="actions"><button onClick={()=>setDark(!dark)} title="Theme">◐</button><button title="Privacy"><ShieldCheck size={18}/></button><button title="Settings"><Settings2 size={18}/></button></div></header>
+    <header><div className="brand"><div className="logo">B</div><div><b>BHAKTI PRIVATE SEARCH</b><span>SEARCH THE WEB. KEEP IT PRIVATE.</span></div></div><div className="actions"><button onClick={()=>setDark(!dark)} title="Theme">◐</button><button title="Privacy"><ShieldCheck size={18}/></button><button title="Settings"><Settings2 size={18}/></button></div></header>
     <main>
       <section className={`hero ${results.length?'compact':''}`}><div className="eyebrow"><ShieldCheck size={15}/> SELF-HOSTED • NO SEARCH PROFILE</div><h1>Search the web.<br/><em>Keep it private.</em></h1>
       <form onSubmit={search} className="searchbox"><Search size={21}/><input autoFocus value={q} onChange={e=>setQ(e.target.value)} placeholder="Search privately..."/><button>Search</button></form>
@@ -50,7 +50,7 @@ function App(){
       {!results.length&&!loading&&<div className="empty">No results returned. Try a broader query.</div>}
       </section>}
       {!results.length&&!meta&&<section className="features"><div><Sparkles/><h3>Private by design</h3><p>Your browser talks to your server, not an advertising profile.</p></div><div><Search/><h3>Meta-search</h3><p>Query multiple configured engines through SearXNG.</p></div><div><ShieldCheck/><h3>Self-hosted</h3><p>Run the complete stack locally with Docker.</p></div></section>}
-    </main><footer>Privasearch AI · SearXNG-powered · Open architecture · <span>Built for learning and privacy</span></footer>
+    </main><footer>Bhakti Private Search Engine · SearXNG-powered · Open architecture · <span>Search the web. Keep it private.</span></footer>
   </div>
 }
 createRoot(document.getElementById('root')).render(<App/>);
